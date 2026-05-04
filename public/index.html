@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Email Generator</title>
+
+  <!-- Tailwind CDN (ok for project/demo) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#FFD150] min-h-screen flex items-center justify-center p-6">
+
+  <div class="flex gap-6 w-full max-w-6xl">
+
+    <!-- INPUT BOX -->
+    <div class="bg-white/90 p-6 rounded-2xl shadow-xl w-1/2 border border-[#FF9760]">
+
+      <h2 class="text-2xl font-bold mb-4">AI Email Generator</h2>
+
+      <input
+        id="topic"
+        type="text"
+        placeholder="Enter topic"
+        class="w-full p-3 border border-gray-300 rounded-lg mb-4"
+      />
+
+      <select
+        id="tone"
+        class="w-full p-3 border border-gray-300 rounded-lg mb-4"
+      >
+        <option value="formal">Formal</option>
+        <option value="polite">Polite</option>
+        <option value="friendly">Friendly</option>
+      </select>
+
+      <button
+        id="btn"
+        class="w-full bg-[#F26076] text-white py-3 rounded-lg font-semibold"
+      >
+        Generate Email ✨
+      </button>
+
+    </div>
+
+    <!-- OUTPUT BOX -->
+    <div class="bg-white/90 p-6 rounded-2xl shadow-xl w-1/2 border border-[#FF9760]">
+
+      <h2 class="text-2xl font-bold mb-4">Generated Email</h2>
+
+      <div
+        id="output"
+        class="p-4 bg-[#F2EAE0] rounded-lg min-h-[200px] whitespace-pre-line"
+      >
+        Your email will appear here...
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- JS -->
+  <script>
+    document.getElementById("btn").addEventListener("click", generateEmail);
+
+    async function generateEmail() {
+      const topic = document.getElementById("topic").value;
+      const tone = document.getElementById("tone").value;
+
+      const output = document.getElementById("output");
+
+      if (!topic) {
+        output.innerText = "Please enter a topic.";
+        return;
+      }
+
+      output.innerText = "Generating email...";
+
+      try {
+        const res = await fetch("http://localhost:5000/generate-email", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ topic, tone }),
+        });
+
+        const data = await res.json();
+        output.innerText = data.email;
+
+      } catch (error) {
+        output.innerText = "Error connecting to server.";
+      }
+    }
+  </script>
+
+</body>
+</html>
